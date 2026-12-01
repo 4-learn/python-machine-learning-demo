@@ -48,13 +48,17 @@ def match(pred, truth, iou_min=0.5):
             used.append(best_j)
             rows.append({"conf": score, "最重疊": "標註" + str(best_j), "IoU": round(best, 3), "結果": "TP"})
         else:                              # 沒配上：FP
-            ious = [iou(box, t) for t in truth]
-            top = max(ious) if ious else 0.0
+            top = 0.0                      # 和哪個標註框最重疊（不管有沒有配過）
+            near = "-"
+            for j in range(len(truth)):
+                v = iou(box, truth[j])
+                if v > top:
+                    top = v
+                    near = "標註" + str(j)
             if top >= iou_min:
                 why = "FP（重複框）"         # 重疊夠多，但那個標註框已經被配過
             else:
                 why = "FP（位置不對）"
-            near = "標註" + str(ious.index(top)) if top > 0 else "-"
             rows.append({"conf": score, "最重疊": near, "IoU": round(top, 3), "結果": why})
     return rows, len(truth) - len(used)    # 沒被配到的標註框，就是 FN
 
@@ -92,8 +96,12 @@ for path in images:
             pred_by_image[name].append((round(scores[i], 3), boxes[i]))
     truth_by_image[name] = []
     for line in (SCENES / "labels" / "val" / (name + ".txt")).read_text().splitlines():
-        parts = line.split()
-        cls, cx, cy, w, h = float(parts[0]), float(parts[1]), float(parts[2]), float(parts[3]), float(parts[4])
+        parts = line.split()                # 類別 中心x 中心y 寬 高
+        cls = float(parts[0])
+        cx = float(parts[1])
+        cy = float(parts[2])
+        w = float(parts[3])
+        h = float(parts[4])
         if cls == 1:
             truth_by_image[name].append([(cx - w / 2) * 320, (cy - h / 2) * 320, (cx + w / 2) * 320, (cy + h / 2) * 320])
 n_truth = 0
