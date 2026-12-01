@@ -22,34 +22,52 @@ photo = {"image": "test_001.jpg", "source": "camera_04", "location": "dock_01",
          "occurred_at": "2026-01-05 01:37:00", "duration_seconds": 77.8, "light_lux": 70, "person_id": "W004"}
 
 print("== 1. 偵測框 → 事件 JSON（平台格式） ==")
-hits = [b for b in boxes if b["cls"] == 1 and b["conf"] >= profile["detector_conf"]]
-event = {"event_type": "no_helmet", "location": photo["location"], "source": photo["source"],
-         "confidence": max(b["conf"] for b in hits), "occurred_at": photo["occurred_at"].replace(" ", "T"),
-         "detail": {"duration_seconds": photo["duration_seconds"], "light_lux": photo["light_lux"],
-                    "person_id": photo["person_id"], "image": photo["image"]}}
-print(f"{len(boxes)} 個框，類別 1 且信心值 ≥ {profile['detector_conf']} 的：{len(hits)} 個")
+hits = []                                   # 要注意的框：head，而且信心值夠高
+for b in boxes:
+    if b["cls"] == 1 and b["conf"] >= profile["detector_conf"]:
+        hits.append(b)
+best = 0.0                                  # 這張照片最高的信心值
+for b in hits:
+    if b["conf"] > best:
+        best = b["conf"]
+event = {
+    "event_type": "no_helmet",
+    "location": photo["location"],
+    "source": photo["source"],
+    "confidence": best,
+    "occurred_at": photo["occurred_at"].replace(" ", "T"),   # 平台要的時間格式：中間用 T
+    "detail": {                                               # 其他資訊放在 detail 裡
+        "duration_seconds": photo["duration_seconds"],
+        "light_lux": photo["light_lux"],
+        "person_id": photo["person_id"],
+        "image": photo["image"],
+    },
+}
+print(len(boxes), "個框，類別 1 且信心值 ≥", profile["detector_conf"], "的：", len(hits), "個")
 print(json.dumps(event, ensure_ascii=False, indent=1))
 
 print("\n== 2. requests.post：送出去，看狀態碼和回應 ==")
 URL = platform_mock.start(profile)          # 換成 "http://localhost:8000" 就是送到你自己架的平台
 KEY = {"X-API-Key": "dev-device"}
-r = requests.post(f"{URL}/events", json=event, headers=KEY, timeout=5)
+r = requests.post(URL + "/events", json=event, headers=KEY, timeout=5)
 print(r.status_code, r.json())
 
 print("\n== 3. 平台拒收的兩種情況 ==")
-r = requests.post(f"{URL}/events", json=event, headers={"X-API-Key": "wrong-key"}, timeout=5)
-print(f"錯的 API Key   → {r.status_code} {r.json()['detail']}")
-r = requests.post(f"{URL}/events", json={**event, "event_type": "smoking"}, headers=KEY, timeout=5)
-print(f"不支援的事件類型 → {r.status_code} {r.json()['detail']}")
+r = requests.post(URL + "/events", json=event, headers={"X-API-Key": "wrong-key"}, timeout=5)
+print("錯的 API Key   →", r.status_code, r.json()["detail"])
+smoking = event.copy()                      # 複製一份，再改事件類型（原本的 event 不動）
+smoking["event_type"] = "smoking"
+r = requests.post(URL + "/events", json=smoking, headers=KEY, timeout=5)
+print("不支援的事件類型 →", r.status_code, r.json()["detail"])
 
 print("\n== 4. 包成一個不會讓偵測器當掉的 send() ==")
 
 
 def send(url, event, api_key="dev-device"):
     try:
-        r = requests.post(f"{url}/events", json=event, headers={"X-API-Key": api_key}, timeout=5)
-    except requests.exceptions.RequestException as e:
-        return None, {"detail": type(e).__name__}
+        r = requests.post(url + "/events", json=event, headers={"X-API-Key": api_key}, timeout=5)
+    except requests.exceptions.RequestException:
+        return None, {"detail": "連不上平台"}     # 平台沒開、斷線：不讓程式停下來
     return r.status_code, r.json()
 
 
@@ -57,6 +75,6 @@ probe = socket.socket()                     # 借一個空的 port，關掉，�
 probe.bind(("127.0.0.1", 0))
 closed_port = probe.getsockname()[1]
 probe.close()
-print(f"正常     → {send(URL, event)}")
-print(f"錯的 key → {send(URL, event, api_key='wrong-key')}")
-print(f"平台沒開 → {send(f'http://127.0.0.1:{closed_port}', event)}")
+print("正常     →", send(URL, event))
+print("錯的 key →", send(URL, event, api_key="wrong-key"))
+print("平台沒開 →", send("http://127.0.0.1:" + str(closed_port), event))

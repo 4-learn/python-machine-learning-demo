@@ -13,8 +13,10 @@ SCENES = ROOT / "story" / "data" / "factory" / "scenes"
 
 
 def iou(a, b):
-    x1, y1 = max(a[0], b[0]), max(a[1], b[1])      # 重疊區的左上角
-    x2, y2 = min(a[2], b[2]), min(a[3], b[3])      # 重疊區的右下角
+    x1 = max(a[0], b[0])                       # 重疊區的左上角 x
+    y1 = max(a[1], b[1])                       # 重疊區的左上角 y
+    x2 = min(a[2], b[2])                       # 重疊區的右下角 x
+    y2 = min(a[3], b[3])                       # 重疊區的右下角 y
     inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)  # 不重疊時寬或高是負的，取 0
     area_a = (a[2] - a[0]) * (a[3] - a[1])
     area_b = (b[2] - b[0]) * (b[3] - b[1])
@@ -24,29 +26,37 @@ def iou(a, b):
 print("== 1. 手寫 iou：同一個 30×30 的框往右平移 ==")
 truth = [100, 100, 130, 130]
 for dx in [0, 5, 10, 15, 30]:
-    print(f"右移 {dx:>2} 像素：IoU {iou(truth, [100 + dx, 100, 130 + dx, 130]):.3f}")
-print(f"大小差一倍（30×30 和 30×60）：IoU {iou(truth, [100, 100, 130, 160]):.3f}")
+    moved = [100 + dx, 100, 130 + dx, 130]
+    print("右移", dx, "像素：IoU", round(iou(truth, moved), 3))
+print("大小差一倍（30×30 和 30×60）：IoU", round(iou(truth, [100, 100, 130, 160]), 3))
 
 
 def match(pred, truth, iou_min=0.5):
     """預測框依信心值由高到低，各自找 IoU 最大、還沒被配過的標註框。回傳每個預測框的結果與 FN 數。"""
-    pred = sorted(pred, key=lambda p: -p[0])
-    used, rows = set(), []
+    pred = sorted(pred, reverse=True)      # (信心值, 框)：照信心值由高到低
+    used = []                              # 已經被配過的標註框編號
+    rows = []
     for score, box in pred:
-        ious = [iou(box, t) for t in truth]
-        best, best_j = 0.0, None
-        for j, v in enumerate(ious):
+        best = 0.0                         # 目前找到最大的 IoU
+        best_j = None                      # 那是第幾個標註框
+        for j in range(len(truth)):
+            v = iou(box, truth[j])
             if j not in used and v > best:
-                best, best_j = v, j
-        if best >= iou_min:
-            used.add(best_j)          # TP；沒配上的就是 FP
-            rows.append({"conf": score, "最重疊": f"標註{best_j}", "IoU": round(best, 3), "結果": "TP"})
-        else:
-            top = max(ious, default=0.0)
-            why = "FP（重複框）" if top >= iou_min else "FP（位置不對）"
-            rows.append({"conf": score, "最重疊": f"標註{ious.index(top)}" if top > 0 else "-",
-                         "IoU": round(top, 3), "結果": why})
-    return rows, len(truth) - len(used)
+                best = v
+                best_j = j
+        if best >= iou_min:                # 重疊夠多：TP，這個標註框配掉了
+            used.append(best_j)
+            rows.append({"conf": score, "最重疊": "標註" + str(best_j), "IoU": round(best, 3), "結果": "TP"})
+        else:                              # 沒配上：FP
+            ious = [iou(box, t) for t in truth]
+            top = max(ious) if ious else 0.0
+            if top >= iou_min:
+                why = "FP（重複框）"         # 重疊夠多，但那個標註框已經被配過
+            else:
+                why = "FP（位置不對）"
+            near = "標註" + str(ious.index(top)) if top > 0 else "-"
+            rows.append({"conf": score, "最重疊": near, "IoU": round(top, 3), "結果": why})
+    return rows, len(truth) - len(used)    # 沒被配到的標註框，就是 FN
 
 
 print("\n== 2. 對齊規則：IoU >= 0.5，一個標註框只配一次 ==")
@@ -57,32 +67,58 @@ pred = [(0.95, [101.0, 101.0, 131.0, 131.0]),   # 對準標註0
         (0.40, [50.0, 50.0, 70.0, 70.0])]       # 框在沒人的地方
 rows, fn = match(pred, truth)
 print(pd.DataFrame(rows).to_string(index=False))
-tp = sum(r["結果"] == "TP" for r in rows)
-print(f"TP {tp}、FP {len(rows) - tp}、FN {fn}（標註1、標註2 沒被配到）")
-print(f"precision {tp / len(rows):.3f}、recall {tp / len(truth):.3f}")
+tp = 0
+for r in rows:
+    if r["結果"] == "TP":
+        tp += 1
+fp = len(rows) - tp
+print("TP", tp, "、FP", fp, "、FN", fn, "（標註1、標註2 沒被配到）")
+print("precision", round(tp / len(rows), 3), "、recall", round(tp / len(truth), 3))
 
 print("\n== 3. 工廠線 val 60 張：先用 conf=0.01 全部收下，再掃門檻 ==")
 model = YOLO(str(ROOT / "models" / "factory-yolo11n.pt"))
-pred_by_image, truth_by_image = {}, {}
-for r in model.predict([str(p) for p in sorted((SCENES / "images" / "val").glob("*.jpg"))],
-                       conf=0.01, imgsz=320, device="cpu", verbose=False, stream=True):
-    name = Path(r.path).stem
-    pred_by_image[name] = [(round(s, 3), b) for c, s, b in
-                           zip(r.boxes.cls.tolist(), r.boxes.conf.tolist(), r.boxes.xyxy.tolist()) if c == 1]
+images = sorted((SCENES / "images" / "val").glob("*.jpg"))
+pred_by_image = {}                         # 每張照片：預測的 head 框
+truth_by_image = {}                        # 每張照片：標註的 head 框
+for path in images:
+    name = path.stem
+    r = model.predict(str(path), conf=0.01, imgsz=320, device="cpu", verbose=False)[0]
+    classes = r.boxes.cls.tolist()
+    scores = r.boxes.conf.tolist()
+    boxes = r.boxes.xyxy.tolist()
+    pred_by_image[name] = []
+    for i in range(len(boxes)):
+        if classes[i] == 1:                # 只看 head
+            pred_by_image[name].append((round(scores[i], 3), boxes[i]))
     truth_by_image[name] = []
-    for line in (SCENES / "labels" / "val" / f"{name}.txt").read_text().splitlines():
-        cls, cx, cy, w, h = map(float, line.split())
+    for line in (SCENES / "labels" / "val" / (name + ".txt")).read_text().splitlines():
+        parts = line.split()
+        cls, cx, cy, w, h = float(parts[0]), float(parts[1]), float(parts[2]), float(parts[3]), float(parts[4])
         if cls == 1:
             truth_by_image[name].append([(cx - w / 2) * 320, (cy - h / 2) * 320, (cx + w / 2) * 320, (cy + h / 2) * 320])
-print(f"head 標註 {sum(map(len, truth_by_image.values()))} 個；"
-      f"head 預測框 {sum(map(len, pred_by_image.values()))} 個（conf >= 0.01）")
+n_truth = 0
+n_pred = 0
+for name in truth_by_image:
+    n_truth += len(truth_by_image[name])
+    n_pred += len(pred_by_image[name])
+print("head 標註", n_truth, "個；head 預測框", n_pred, "個（conf >= 0.01）")
+
 sweep = []
 for conf in [0.95, 0.9, 0.5, 0.05, 0.02, 0.01]:
-    tp = fp = fn = 0
+    tp = 0
+    fp = 0
+    fn = 0
     for name in truth_by_image:
-        rows, missed = match([p for p in pred_by_image[name] if p[0] >= conf], truth_by_image[name])
-        tp += sum(r["結果"] == "TP" for r in rows)
-        fp += sum(r["結果"] != "TP" for r in rows)
+        kept = []                          # 信心值 >= 門檻的框才留下
+        for p in pred_by_image[name]:
+            if p[0] >= conf:
+                kept.append(p)
+        rows, missed = match(kept, truth_by_image[name])
+        for r in rows:
+            if r["結果"] == "TP":
+                tp += 1
+            else:
+                fp += 1
         fn += missed
     sweep.append({"conf": conf, "TP": tp, "FP": fp, "FN": fn,
                   "precision": round(tp / (tp + fp), 3), "recall": round(tp / (tp + fn), 3)})
