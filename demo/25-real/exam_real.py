@@ -7,6 +7,8 @@
   1. 你自己訓練的：story/my/real/run/weights/best.pt
   2. 教師原本的：models/factory-yolo11n.pt（用程式畫的合成照片訓練）
 框和答案重疊（IoU）0.5 以上，才算抓到。
+
+最後把你的模型畫的框，畫在 40 張考卷上，存到 story/my/real/pred/，打開就能看。
 """
 import os
 
@@ -81,3 +83,15 @@ for title, path in models:
     for cls in [0, 1]:
         total, found = exam(model, cls)
         print(names[cls], "：", total, "個抓到", found, "個，", round(found / total * 100), "%")
+
+# 最後：把你的模型畫的框畫在照片上，存起來看
+model = YOLO(str(models[0][1]))
+model.predict(str(TEST / "images"),
+              conf=0.25,
+              imgsz=320,
+              save=True,            # 把框畫在照片上存檔
+              project=str(ROOT / "story" / "my" / "real"),
+              name="pred",
+              exist_ok=True,
+              verbose=False)
+print("\n畫好框的照片在 story/my/real/pred/，打開來看看哪裡抓錯")
