@@ -1,4 +1,5 @@
 """23｜Workshop 2：把判斷器的決定帶進事件的 detail，平台照它開告警；再和事後答案比一次。"""
+import copy
 import json
 import sys
 from pathlib import Path
@@ -21,7 +22,7 @@ photos = pd.DataFrame({
     "duration_seconds": [74.0, 28.2, 13.1, 96.7, 7.2],
     "should_alert": [1, 0, 0, 1, 0],
 })
-# 判斷器（15 節的 Judge.decide）對這 5 筆的回答；這裡手打，Workshop 用真的 Judge
+# 判斷器（09 的 Judge.decide）對這 5 筆的回答；這裡手打，Workshop 用真的 Judge
 judged = [{"decision": "auto_alert", "score": 0.998, "model": "3b509d5e93ae"},
           {"decision": "require_review", "score": 0.547, "model": "3b509d5e93ae"},
           {"decision": "require_review", "score": 0.633, "model": "3b509d5e93ae"},
@@ -37,17 +38,29 @@ def event_of(row):
 
 def post_all(events):
     url = platform_mock.start(profile)           # 每次開一個新的平台，告警從 0 開始
-    return [requests.post(f"{url}/events", json=e, headers=KEY, timeout=5).json()["alert_status"] or "（只記錄）"
-            for e in events]
+    statuses = []
+    for e in events:
+        answer = requests.post(url + "/events", json=e, headers=KEY, timeout=5).json()
+        if answer["alert_status"] is None:       # 平台沒開告警
+            statuses.append("（只記錄）")
+        else:
+            statuses.append(answer["alert_status"])
+    return statuses
 
 
 print("== 1. 只送偵測結果：平台照信心值 0.8／0.5 ==")
-events = [event_of(row) for _, row in photos.iterrows()]
+events = []
+for i in range(len(photos)):
+    events.append(event_of(photos.iloc[i]))
 photos["平台規則"] = post_all(events)
 print(photos[["image", "location", "confidence", "平台規則"]].to_string(index=False))
 
 print("\n== 2. 判斷器的決定放進 detail.judge ==")
-with_judge = [{**e, "detail": {**e["detail"], "judge": j}} for e, j in zip(events, judged)]
+with_judge = []
+for i in range(len(events)):
+    e = copy.deepcopy(events[i])                 # 複製一份，原本的事件不動
+    e["detail"]["judge"] = judged[i]             # 把判斷器的決定放進 detail
+    with_judge.append(e)
 photos["判斷器"] = post_all(with_judge)
 print(json.dumps(with_judge[1], ensure_ascii=False))
 print(photos[["image", "location", "duration_seconds", "平台規則", "判斷器"]].to_string(index=False))
@@ -56,14 +69,27 @@ print("\n== 3. 和事後答案比 ==")
 
 
 def compare(status, should):
-    called, review = set(photos.index[status == "open"]), set(photos.index[status == "pending_review"])
-    yes = set(photos.index[should == 1])
-    return {"馬上通知": len(called), "其中該叫": len(called & yes), "待確認": len(review),
-            "漏掉": len(yes - called - review)}
+    called = 0      # 馬上通知幾次
+    called_ok = 0   # 其中真的該叫
+    review = 0      # 待確認幾次
+    missed = 0      # 該叫卻只記錄
+    for i in range(len(status)):
+        if status.iloc[i] == "open":
+            called += 1
+            if should.iloc[i] == 1:
+                called_ok += 1
+        elif status.iloc[i] == "pending_review":
+            review += 1
+        elif should.iloc[i] == 1:
+            missed += 1
+    return {"馬上通知": called, "其中該叫": called_ok, "待確認": review, "漏掉": missed}
 
 
-print(pd.DataFrame([{"方法": "平台規則", **compare(photos["平台規則"], photos["should_alert"])},
-                    {"方法": "偵測器＋判斷器", **compare(photos["判斷器"], photos["should_alert"])}]).to_string(index=False))
+rule = compare(photos["平台規則"], photos["should_alert"])
+judge = compare(photos["判斷器"], photos["should_alert"])
+rule["方法"] = "平台規則"
+judge["方法"] = "偵測器＋判斷器"
+print(pd.DataFrame([rule, judge])[["方法", "馬上通知", "其中該叫", "待確認", "漏掉"]].to_string(index=False))
 
 print("\n== 4. 判斷器改變了哪些決定 ==")
 changed = photos[photos["平台規則"] != photos["判斷器"]]
