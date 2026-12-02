@@ -42,3 +42,19 @@ https://raw.githubusercontent.com/4-learn/python-machine-learning-demo/main/stor
 | `real_009.jpg` | `train/ultralytics-ppe-nov2026-515.jpg` | 從 (249, 0) 裁 1151×1151，縮成 320×320 | 1 helmet、1 head | `6715eafe95bc` |
 
 注意：資料集附的 `construction-ppe.yaml` 寫 `7: no_helmet`，但實際標註裡「沒戴安全帽的頭」是 `6`（把框畫出來比對過）。
+
+## 老師的 200 張、val、test
+
+| 資料夾 | 張數 | helmet | head | 用途 |
+| --- | ---: | ---: | ---: | --- |
+| `teacher/` | 200 | 230 | 83 | 老師標好的訓練資料；學生用 `teacher_200.json` 匯入同一個專案，和自己的 10 張合成 210 張 |
+| `val/` | 30 | 25 | 18 | 訓練時看分數用 |
+| `test/` | 40 | 47 | 14 | 考卷：訓練完才打開，算抓到幾成 |
+
+匯入老師的 200 張（在已經有自己 10 張的專案裡）：Import → Dataset URL 貼上下面網址 → Add URL → Import，專案會變成 210 張。
+
+```
+https://raw.githubusercontent.com/4-learn/python-machine-learning-demo/main/story/data/real/teacher_200.json
+```
+
+三份互不重複，也不和上面的 10 張重複。來源、修改方式、授權和上面相同（Construction-PPE，CC BY 4.0）：從原圖裁出畫面中的人、縮成 320×320，類別 `0` → helmet、`6` → head；train 取自資料集 train、val 和 test 取自資料集 val，用 `random.Random(0)` 打亂後依序取。
