@@ -20,7 +20,7 @@ def iou(a, b):
     inter = max(0.0, x2 - x1) * max(0.0, y2 - y1)  # 不重疊時寬或高是負的，取 0
     area_a = (a[2] - a[0]) * (a[3] - a[1])
     area_b = (b[2] - b[0]) * (b[3] - b[1])
-    return inter / (area_a + area_b - inter)
+    return inter / (area_a + area_b - inter) # 重疊區面積 / (a 面積 + b 面積) - 重疊區面積
 
 
 print("== 1. 手寫 iou：同一個 30×30 的框往右平移 ==")
