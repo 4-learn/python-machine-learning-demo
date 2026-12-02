@@ -203,9 +203,23 @@ print(len(r.boxes),
 
 ## 10｜教師的偵測器看真的工地照片
 
-改：用教師的偵測器  偵測 ， 從 320 改成 640。
+改：用教師的偵測器 `models/factory-yolo11n.pt` 偵測 `story/data/photos/ppe_site.jpg`，`imgsz` 從 320 改成 640。
 
+```python
+from ultralytics import YOLO
 
+model = YOLO("models/factory-yolo11n.pt")
+photo = "story/data/photos/ppe_site.jpg"
+r = model.predict(photo, conf=0.25, imgsz=320,
+                  verbose=False)[0]
+classes = r.boxes.cls.tolist()
+scores = r.boxes.conf.tolist()
+print("框數：", len(classes))
+for i in range(len(classes)):
+    name = model.names[int(classes[i])]
+    print(name, round(scores[i], 2))
+# 跑一次，再把 imgsz 改成 640 跑一次
+```
 
 結果：
 
