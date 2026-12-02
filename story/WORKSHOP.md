@@ -201,6 +201,35 @@ print(len(r.boxes),
 
 （10 前面的「官方模型找不到安全帽」可以自己跑 `python demo/20-yolo/coco_vs_helmet.py` 看。）
 
+## 10｜教師的偵測器看真的工地照片
+
+改：用教師的偵測器 `models/factory-yolo11n.pt` 偵測 `story/data/photos/ppe_site.jpg`，`imgsz` 從 320 改成 640。
+
+```python
+from ultralytics import YOLO
+
+model = YOLO("models/factory-yolo11n.pt")
+photo = "story/data/photos/ppe_site.jpg"
+r = model.predict(photo, conf=0.25, imgsz=320,
+                  verbose=False)[0]
+classes = r.boxes.cls.tolist()
+scores = r.boxes.conf.tolist()
+print("框數：", len(classes))
+for i in range(len(classes)):
+    name = model.names[int(classes[i])]
+    print(name, round(scores[i], 2))
+# 跑一次，再把 imgsz 改成 640 跑一次
+```
+
+結果：
+
+| imgsz | 框數 | 找到的框 |
+|---|---:|---|
+| 320（原本） | 0 | 沒有 |
+| 640 | 6 | helmet 0.72、head 0.72、helmet 0.65、helmet 0.35、head 0.34、helmet 0.30 |
+
+解釋：教師的偵測器是用 320×320 的合成照片訓練的，照片裡的頭都很大、背景很乾淨。這張工地照片是 1536×1024，縮成 320 之後，每個人的頭只剩幾個像素，模型認不出來，所以一個框都沒有（就算 conf 降到 0.01，最高的信心值也只有 0.22）。改成 640，頭變大，找得到了，但信心值只有 0.3～0.72，因為真實照片的光線、背景、帽子樣子都和合成照片不一樣，模型沒看過。這就是「沒學過，就不會」的另一面：學過的東西，換了樣子也會認不太出來。要用在真的工地，要用現場照片、現場標註重新訓練。
+
 ## 10｜自己畫框（Label Studio）
 
 Workshop-1：照 `story/data/factory/label_me/README.md` 標完 10 張，匯出 YOLO with Images，跑：
