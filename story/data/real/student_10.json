@@ -1,0 +1,472 @@
+[
+ {
+  "data": {
+   "image": "https://raw.githubusercontent.com/4-learn/python-machine-learning-demo/main/story/data/real/images/real_000.jpg"
+  },
+  "annotations": [
+   {
+    "result": [
+     {
+      "id": "real_000_0",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 29.8649,
+       "y": 3.4172,
+       "width": 15.3342,
+       "height": 17.8578,
+       "rotation": 0,
+       "rectanglelabels": [
+        "helmet"
+       ]
+      }
+     },
+     {
+      "id": "real_000_1",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 59.1313,
+       "y": 8.3509,
+       "width": 18.7103,
+       "height": 19.8686,
+       "rotation": 0,
+       "rectanglelabels": [
+        "head"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "data": {
+   "image": "https://raw.githubusercontent.com/4-learn/python-machine-learning-demo/main/story/data/real/images/real_001.jpg"
+  },
+  "annotations": [
+   {
+    "result": [
+     {
+      "id": "real_001_0",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 75.157,
+       "y": 5.869,
+       "width": 15.894,
+       "height": 8.67,
+       "rotation": 0,
+       "rectanglelabels": [
+        "helmet"
+       ]
+      }
+     },
+     {
+      "id": "real_001_1",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 29.3,
+       "y": 4.9,
+       "width": 15.2,
+       "height": 16.8,
+       "rotation": 0,
+       "rectanglelabels": [
+        "head"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "data": {
+   "image": "https://raw.githubusercontent.com/4-learn/python-machine-learning-demo/main/story/data/real/images/real_002.jpg"
+  },
+  "annotations": [
+   {
+    "result": [
+     {
+      "id": "real_002_0",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 11.6569,
+       "y": 5.6511,
+       "width": 14.5144,
+       "height": 13.276,
+       "rotation": 0,
+       "rectanglelabels": [
+        "helmet"
+       ]
+      }
+     },
+     {
+      "id": "real_002_1",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 64.7276,
+       "y": 4.1663,
+       "width": 16.5376,
+       "height": 23.0622,
+       "rotation": 0,
+       "rectanglelabels": [
+        "head"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "data": {
+   "image": "https://raw.githubusercontent.com/4-learn/python-machine-learning-demo/main/story/data/real/images/real_003.jpg"
+  },
+  "annotations": [
+   {
+    "result": [
+     {
+      "id": "real_003_0",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 30.8819,
+       "y": 9.1238,
+       "width": 14.3159,
+       "height": 8.9068,
+       "rotation": 0,
+       "rectanglelabels": [
+        "helmet"
+       ]
+      }
+     },
+     {
+      "id": "real_003_1",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 63.2699,
+       "y": 8.2826,
+       "width": 14.4394,
+       "height": 18.9982,
+       "rotation": 0,
+       "rectanglelabels": [
+        "head"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "data": {
+   "image": "https://raw.githubusercontent.com/4-learn/python-machine-learning-demo/main/story/data/real/images/real_004.jpg"
+  },
+  "annotations": [
+   {
+    "result": [
+     {
+      "id": "real_004_0",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 70.0025,
+       "y": 1.518,
+       "width": 14.585,
+       "height": 9.462,
+       "rotation": 0,
+       "rectanglelabels": [
+        "helmet"
+       ]
+      }
+     },
+     {
+      "id": "real_004_1",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 22.3,
+       "y": 5.8,
+       "width": 14.1,
+       "height": 17.5,
+       "rotation": 0,
+       "rectanglelabels": [
+        "head"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "data": {
+   "image": "https://raw.githubusercontent.com/4-learn/python-machine-learning-demo/main/story/data/real/images/real_005.jpg"
+  },
+  "annotations": [
+   {
+    "result": [
+     {
+      "id": "real_005_0",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 57.5108,
+       "y": 30.6186,
+       "width": 14.0271,
+       "height": 13.6556,
+       "rotation": 0,
+       "rectanglelabels": [
+        "helmet"
+       ]
+      }
+     },
+     {
+      "id": "real_005_1",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 14.4264,
+       "y": 3.5906,
+       "width": 16.5327,
+       "height": 16.1548,
+       "rotation": 0,
+       "rectanglelabels": [
+        "head"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "data": {
+   "image": "https://raw.githubusercontent.com/4-learn/python-machine-learning-demo/main/story/data/real/images/real_006.jpg"
+  },
+  "annotations": [
+   {
+    "result": [
+     {
+      "id": "real_006_0",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 61.394,
+       "y": 10.428,
+       "width": 13.93,
+       "height": 11.032,
+       "rotation": 0,
+       "rectanglelabels": [
+        "helmet"
+       ]
+      }
+     },
+     {
+      "id": "real_006_1",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 19.4,
+       "y": 3.8,
+       "width": 13.5,
+       "height": 16.5,
+       "rotation": 0,
+       "rectanglelabels": [
+        "head"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "data": {
+   "image": "https://raw.githubusercontent.com/4-learn/python-machine-learning-demo/main/story/data/real/images/real_007.jpg"
+  },
+  "annotations": [
+   {
+    "result": [
+     {
+      "id": "real_007_0",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 75.8995,
+       "y": 1.1145,
+       "width": 13.056,
+       "height": 9.105,
+       "rotation": 0,
+       "rectanglelabels": [
+        "helmet"
+       ]
+      }
+     },
+     {
+      "id": "real_007_1",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 15.2576,
+       "y": 39.9,
+       "width": 13.5529,
+       "height": 14.9,
+       "rotation": 0,
+       "rectanglelabels": [
+        "head"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "data": {
+   "image": "https://raw.githubusercontent.com/4-learn/python-machine-learning-demo/main/story/data/real/images/real_008.jpg"
+  },
+  "annotations": [
+   {
+    "result": [
+     {
+      "id": "real_008_0",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 67.048,
+       "y": 6.0263,
+       "width": 13.1353,
+       "height": 10.7209,
+       "rotation": 0,
+       "rectanglelabels": [
+        "helmet"
+       ]
+      }
+     },
+     {
+      "id": "real_008_1",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 13.5308,
+       "y": 12.2227,
+       "width": 12.7052,
+       "height": 15.7626,
+       "rotation": 0,
+       "rectanglelabels": [
+        "head"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "data": {
+   "image": "https://raw.githubusercontent.com/4-learn/python-machine-learning-demo/main/story/data/real/images/real_009.jpg"
+  },
+  "annotations": [
+   {
+    "result": [
+     {
+      "id": "real_009_0",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 34.667,
+       "y": 6.0894,
+       "width": 13.2115,
+       "height": 10.5191,
+       "rotation": 0,
+       "rectanglelabels": [
+        "helmet"
+       ]
+      }
+     },
+     {
+      "id": "real_009_1",
+      "type": "rectanglelabels",
+      "from_name": "label",
+      "to_name": "image",
+      "original_width": 320,
+      "original_height": 320,
+      "value": {
+       "x": 55.0554,
+       "y": 10.7093,
+       "width": 12.0994,
+       "height": 15.1131,
+       "rotation": 0,
+       "rectanglelabels": [
+        "head"
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ }
+]
