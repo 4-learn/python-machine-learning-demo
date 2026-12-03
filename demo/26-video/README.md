@@ -40,6 +40,12 @@ uvicorn platform_db:app --port 8000
 python demo/26-video/client.py
 ```
 
+重跑前先清掉舊資料（資料庫、判斷器），再重開平台：
+
+```bash
+bash demo/26-video/reset.sh
+```
+
 下面的步驟是把主程式拆開，一步一步學。
 
 ## 步驟（都在 repo 根目錄執行）
