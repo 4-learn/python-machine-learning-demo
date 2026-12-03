@@ -1,0 +1,80 @@
+"""15｜影片進場：共用的小工具。
+
+每支步驟程式只要 import 這個檔，就能用下面幾個函式。
+裡面的寫法比較難沒關係，上課只要會「怎麼呼叫」就好。
+
+    read_frames(path, every)      讀影片，每 every 格取 1 格
+    find_heads(model, frame)      一格畫面裡，沒戴安全帽（head）的最高信心值
+    to_segments(rows)             連續有 head 的格子併成一段
+    open_db(path)                 打開（或建立）SQLite 資料庫
+    judge_score(judge, conf, duration)  判斷器的分數（0～1），和 predict_proba 一樣
+"""
+import math
+import os
+import sqlite3
+from pathlib import Path
+
+os.environ.setdefault("YOLO_OFFLINE", "1")   # 不上網檢查更新
+
+import cv2
+
+ROOT = Path(__file__).resolve().parents[2]
+VIDEO = ROOT / "story" / "my" / "video" / "helmet.mp4"
+MODEL = ROOT / "models" / "real-teacher-yolo11n.pt"
+DB = ROOT / "story" / "my" / "video" / "events.db"
+
+
+def read_frames(path, every):
+    """讀影片，每 every 格取 1 格。每次給你 (第幾秒, 畫面)。"""
+    cap = cv2.VideoCapture(str(path))
+    fps = cap.get(cv2.CAP_PROP_FPS)
+    i = 0
+    while True:
+        ok, frame = cap.read()
+        if not ok:
+            break
+        if i % every == 0:
+            yield round(i / fps, 1), frame
+        i = i + 1
+    cap.release()
+
+
+def find_heads(model, frame):
+    """一格畫面裡，head（類別 1）的最高信心值；沒有 head 就回傳 0。"""
+    r = model.predict(frame, conf=0.25, imgsz=640, verbose=False)[0]
+    best = 0.0
+    for c, k in zip(r.boxes.conf.tolist(), r.boxes.cls.tolist()):
+        if int(k) == 1 and c > best:
+            best = round(c, 2)
+    return best
+
+
+def to_segments(rows, gap=0.5):
+    """rows 是 [(秒, 信心值), ...]，只放有 head 的格子。
+    兩格相隔不到 gap 秒就算同一段。回傳每一段：開始、結束、持續秒數、最高信心值。"""
+    segments = []
+    for sec, conf in rows:
+        if segments and sec - segments[-1]["end"] <= gap:
+            seg = segments[-1]
+            seg["end"] = sec
+            seg["conf"] = max(seg["conf"], conf)
+        else:
+            segments.append({"start": sec, "end": sec, "conf": conf})
+    for seg in segments:
+        seg["duration"] = round(seg["end"] - seg["start"], 1)
+    return segments
+
+
+def open_db(path=DB):
+    """打開 SQLite 資料庫；第一次會自動建表格。"""
+    db = sqlite3.connect(str(path))
+    db.execute("CREATE TABLE IF NOT EXISTS events ("
+               "id INTEGER PRIMARY KEY, sec REAL, conf REAL, duration REAL, "
+               "alert_status TEXT, label INTEGER)")
+    return db
+
+
+def judge_score(judge, conf, duration):
+    """用 judge.json 裡的數字算分數，結果和 LogisticRegression 的 predict_proba 一樣（0～1）。"""
+    z = judge["w_conf"] * conf + judge["w_duration"] * duration + judge["b"]
+    return 1 / (1 + math.exp(-z))
