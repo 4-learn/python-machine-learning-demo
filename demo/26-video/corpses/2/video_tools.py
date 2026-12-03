@@ -57,9 +57,9 @@ def to_segments(rows, gap=0.05):
     segments = []
     for sec, conf in rows:
         if segments and sec - segments[-1]["end"] <= gap:
-            seg = segments[-1]
-            seg["end"] = sec
-            seg["conf"] = max(seg["conf"], conf)
+            seg = segments[-1]                       # 拿出最後一段（[-1]：list 的最後一個）
+            seg["end"] = sec                         # 這一段的結尾，往後延到這一格
+            seg["conf"] = max(seg["conf"], conf)     # 信心值留比較高的那個
         else:
             segments.append({"start": sec, "end": sec, "conf": conf})
     for seg in segments:
