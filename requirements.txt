@@ -21,6 +21,7 @@ ultralytics==8.4.173
 requests==2.34.2
 fastapi==0.165.0
 uvicorn==0.54.0
+sqlalchemy==2.0.58      # 15 影片進場：平台用 ORM 存資料庫
 
 # 25–42 節（AI 新秀）：OpenCV（ultralytics 也會用到）、pytest
 opencv-python==5.0.0.93

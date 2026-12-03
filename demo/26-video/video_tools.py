@@ -6,12 +6,10 @@
     read_frames(path, every)      讀影片，每 every 格取 1 格
     find_heads(model, frame)      一格畫面裡，沒戴安全帽（head）的最高信心值
     to_segments(rows)             連續有 head 的格子併成一段
-    open_db(path)                 打開（或建立）SQLite 資料庫
     judge_score(judge, conf, duration)  判斷器的分數（0～1），和 predict_proba 一樣
 """
 import math
 import os
-import sqlite3
 from pathlib import Path
 
 os.environ.setdefault("YOLO_OFFLINE", "1")   # 不上網檢查更新
@@ -19,9 +17,10 @@ os.environ.setdefault("YOLO_OFFLINE", "1")   # 不上網檢查更新
 import cv2
 
 ROOT = Path(__file__).resolve().parents[2]
-VIDEO = ROOT / "story" / "my" / "video" / "helmet.mp4"
+VIDEO = ROOT / "story" / "data" / "video" / "helmet.mp4"   # 原始影片：https://www.youtube.com/shorts/D5YCzjMCqyE
 MODEL = ROOT / "models" / "real-teacher-yolo11n.pt"
 DB = ROOT / "story" / "my" / "video" / "events.db"
+DB.parent.mkdir(parents=True, exist_ok=True)
 
 
 def read_frames(path, every):
@@ -63,15 +62,6 @@ def to_segments(rows, gap=0.5):
     for seg in segments:
         seg["duration"] = round(seg["end"] - seg["start"], 1)
     return segments
-
-
-def open_db(path=DB):
-    """打開 SQLite 資料庫；第一次會自動建表格。"""
-    db = sqlite3.connect(str(path))
-    db.execute("CREATE TABLE IF NOT EXISTS events ("
-               "id INTEGER PRIMARY KEY, sec REAL, conf REAL, duration REAL, "
-               "alert_status TEXT, label INTEGER)")
-    return db
 
 
 def judge_score(judge, conf, duration):
