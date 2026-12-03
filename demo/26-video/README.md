@@ -60,6 +60,13 @@ bash demo/26-video/reset.sh
 
 共用的函式都在 `video_tools.py`，步驟程式只要 `import video_tools as vt`。
 
+## Homework：改成串流
+
+`hw_stream.py`：client.py 是批次（全部偵測完才一次送），作業要改成「偵測到一格就馬上算持續秒數、馬上送」。只要填 TODO 1～3。
+參考解答：`hw_stream_solution.py`。
+
+驗收：平台收到 24 筆，sec、duration 和 client.py 一模一樣；有 judge.joblib 時，open 16、pending_review 8。
+
 ## 屍體：workshop 要修的程式
 
 `corpses/1`～`corpses/5`：每個資料夾都是 demo 的複製，**只壞一個地方**。修好後，輸出要和 demo 一模一樣；答案就是 demo 本身。
