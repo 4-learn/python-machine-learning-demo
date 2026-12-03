@@ -54,6 +54,21 @@ python demo/26-video/client.py
 
 共用的函式都在 `video_tools.py`，步驟程式只要 `import video_tools as vt`。
 
+## 屍體：workshop 要修的程式
+
+`corpses/1`～`corpses/5`：每個資料夾都是 demo 的複製，**只壞一個地方**。修好後，輸出要和 demo 一模一樣；答案就是 demo 本身。
+
+| 資料夾 | 段落 | 跑哪一支 | 症狀 |
+| --- | --- | --- | --- |
+| `corpses/1` | 偵測影片 | `step1_detect.py` | 108 格裡 75 格有人沒戴，第 0 秒就有（正確是 24 格，從 2.2 秒開始） |
+| `corpses/2` | 一段只送一次 | `step2_segments.py` | 24 格併成 24 段，每段持續 0 秒（正確是 2 段） |
+| `corpses/3` | 送進平台、存資料庫 | `platform_db.py`＋`step3_send.py` | 每筆都回 200，但 `GET /events` 是空的 |
+| `corpses/4` | fit 判斷器 | `step4_fit.py` | 該叫 5 筆、不該叫 19 筆，門檻 0.7 一次都不叫（正確是 19／5、叫 16 次） |
+| `corpses/5` | 平台改用判斷器 | `platform_db.py`＋`step3_send.py` | 24 筆全部 open，誤報也直接叫人 |
+
+在 repo 根目錄跑，例如：`python demo/26-video/corpses/1/step1_detect.py`。
+平台的屍體要在那個資料夾裡開：`cd demo/26-video/corpses/3` 再 `uvicorn platform_db:app --port 8000`。
+
 ## 實際結果（教師跑的一次）
 
 | | 結果 |
