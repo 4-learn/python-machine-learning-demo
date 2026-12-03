@@ -7,9 +7,7 @@
     find_heads(model, frame)      一格畫面裡，沒戴安全帽（head）的最高信心值
     to_segments(rows)             連續有 head 的格子併成一段
     make_event(sec, conf, duration)     組成一筆要送給平台的事件（JSON）
-    judge_score(judge, conf, duration)  判斷器的分數（0～1），和 predict_proba 一樣
 """
-import math
 import os
 from pathlib import Path
 
@@ -23,6 +21,7 @@ while not (ROOT / "story").exists():      # 往上找到 repo 根目錄（corpse
 VIDEO = ROOT / "story" / "data" / "video" / "helmet.mp4"   # 原始影片：https://www.youtube.com/shorts/D5YCzjMCqyE
 MODEL = ROOT / "models" / "real-teacher-yolo11n.pt"
 DB = ROOT / "story" / "my" / "video" / "events.db"
+JUDGE = ROOT / "story" / "my" / "video" / "judge.joblib"   # 步驟 4 存的判斷器
 DB.parent.mkdir(parents=True, exist_ok=True)
 
 
@@ -74,8 +73,3 @@ def make_event(sec, conf, duration):
             "confidence": conf,
             "detail": {"sec": sec, "duration": round(duration, 1)}}
 
-
-def judge_score(judge, conf, duration):
-    """用 judge.json 裡的數字算分數，結果和 LogisticRegression 的 predict_proba 一樣（0～1）。"""
-    z = judge["w_conf"] * conf + judge["w_duration"] * duration + judge["b"]
-    return 1 / (1 + math.exp(-z))

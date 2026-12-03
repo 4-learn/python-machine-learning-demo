@@ -5,13 +5,13 @@
 
 和 12 不一樣的地方只有兩個：
   1. 收到的事件存進資料庫（SQLAlchemy），不是放在 list 裡
-  2. 有 judge.json（步驟 4 做出來的）就用判斷器分流，沒有就看信心值
+  2. 有 judge.joblib（步驟 4 做出來的）就用判斷器分流，沒有就看信心值
 
 資料庫用 SQLite（一個檔案，不用另外開伺服器）。
 上線時把 DB_URL 換成 PostgreSQL 的網址就好，程式其他地方都不用改。
 """
-import json
-
+import joblib
+import pandas as pd
 from fastapi import FastAPI, Header, HTTPException
 from sqlalchemy import Column, Float, Integer, String, create_engine
 from sqlalchemy.orm import Session, declarative_base
@@ -36,14 +36,14 @@ class Event(Base):
 Base.metadata.create_all(engine)        # 第一次會自動建表格
 
 app = FastAPI(title="告警平台（資料庫版）")
-JUDGE = vt.ROOT / "story" / "my" / "video" / "judge.json"
 
 
 def decide(conf, duration):
     """有判斷器就聽判斷器，沒有就用 12 的規則（信心值 0.8／0.5）。"""
-    if JUDGE.exists():
-        j = json.loads(JUDGE.read_text())
-        score = vt.judge_score(j, conf, duration)
+    if vt.JUDGE.exists():
+        j = joblib.load(vt.JUDGE)                     # 09 教過：讀回存好的模型
+        X = pd.DataFrame([[conf, duration]], columns=["conf", "duration"])
+        score = j["model"].predict_proba(X)[0, 1]     # 08 教過：該叫的機率
         if score >= j["low"]:
             return "open"
         if score >= j["low"]:
