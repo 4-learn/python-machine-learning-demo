@@ -6,17 +6,21 @@ YOLO 在 client 端偵測影片，只把「事件」送到 FastAPI 平台；平�
 【client 端】影片 → 每 3 格取 1 格 → YOLO → 事件 ──requests──▶ 【server 端】FastAPI → SQLite → 判斷要不要叫
 ```
 
-## 準備影片（不放進 repo）
+## 影片
 
-影片來自 YouTube，請自己下載，不要上傳到 repo：
+`story/data/video/helmet.mp4`（10.8 秒、720×1280、H.264）。
+
+- 來源：YouTube Shorts「Helmet Dur Ho」，https://www.youtube.com/shorts/D5YCzjMCqyE
+- 版權屬原作者，這裡只作課堂教學示範；原作者要求移除時會立即拿掉。
+- 自己換影片時，請下載 H.264（`avc1`）格式：課程環境的 OpenCV 讀不了 AV1。
+
+## 套件
+
+平台用 SQLAlchemy 存資料庫（`requirements.txt` 已加上）：
 
 ```bash
-pip install yt-dlp
-mkdir -p story/my/video
-yt-dlp -f "bv*[vcodec^=avc1][ext=mp4]/b[vcodec^=avc1]" -o story/my/video/helmet.mp4 "https://www.youtube.com/shorts/D5YCzjMCqyE"
+pip install -r requirements.txt
 ```
-
-一定要下載 H.264（`avc1`）格式：預設的 AV1 格式，課程環境的 OpenCV 讀不了。
 
 ## 步驟（都在 repo 根目錄執行）
 
@@ -24,7 +28,7 @@ yt-dlp -f "bv*[vcodec^=avc1][ext=mp4]/b[vcodec^=avc1]" -o story/my/video/helmet.
 | --- | --- | --- |
 | 1 | `python demo/26-video/step1_detect.py` | 讀影片，每 3 格取 1 格，找沒戴安全帽的人 |
 | 2 | `python demo/26-video/step2_segments.py` | 連續的格子併成一段，比較「每格都送」和「一段送一次」 |
-| 3 | 終端機 1：`cd demo/26-video` 再 `uvicorn platform_db:app --port 8000`<br>終端機 2：`python demo/26-video/step3_send.py` | 事件送進平台，平台存進 `story/my/video/events.db` |
+| 3 | 終端機 1：`cd demo/26-video` 再 `uvicorn platform_db:app --port 8000`<br>終端機 2：`python demo/26-video/step3_send.py` | 事件送進平台，平台用 SQLAlchemy 存進 `story/my/video/events.db`（SQLite） |
 | 4 | `python demo/26-video/step4_fit.py` | 從資料庫讀事件、標 label、fit 判斷器、選門檻，存成 `judge.json` |
 | 5 | 刪掉 `story/my/video/events.db`，重開平台，再跑一次步驟 3 | 平台改用判斷器分流 |
 

@@ -11,13 +11,13 @@ import json
 
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
+from sqlalchemy import create_engine
 
 import video_tools as vt
 
 # 1. 從資料庫讀出事件
-db = vt.open_db()
-df = pd.read_sql("SELECT sec, conf, duration FROM events", db)
-db.close()
+engine = create_engine("sqlite:///" + str(vt.DB))     # 和平台同一個資料庫
+df = pd.read_sql("SELECT sec, conf, duration FROM events", engine)
 print("資料庫裡有", len(df), "筆事件")
 
 # 2. 標答案：第 2～5 秒那段是真的沒戴（1），其他是誤報（0）
