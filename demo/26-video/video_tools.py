@@ -6,6 +6,7 @@
     read_frames(path, every)      讀影片，每 every 格取 1 格
     find_heads(model, frame)      一格畫面裡，沒戴安全帽（head）的最高信心值
     to_segments(rows)             連續有 head 的格子併成一段
+    make_event(sec, conf, duration)     組成一筆要送給平台的事件（JSON）
     judge_score(judge, conf, duration)  判斷器的分數（0～1），和 predict_proba 一樣
 """
 import math
@@ -62,6 +63,14 @@ def to_segments(rows, gap=0.5):
     for seg in segments:
         seg["duration"] = round(seg["end"] - seg["start"], 1)
     return segments
+
+
+def make_event(sec, conf, duration):
+    """組成一筆事件：和 12 的格式一樣，影片的秒數和持續秒數放在 detail。"""
+    return {"event_type": "no_helmet",
+            "location": "video_01",
+            "confidence": conf,
+            "detail": {"sec": sec, "duration": round(duration, 1)}}
 
 
 def judge_score(judge, conf, duration):

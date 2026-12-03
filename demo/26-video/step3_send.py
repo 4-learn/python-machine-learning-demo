@@ -25,10 +25,7 @@ for sec, frame in vt.read_frames(vt.VIDEO, every=3):
 for seg in vt.to_segments(heads):
     for sec, conf in heads:
         if seg["start"] <= sec <= seg["end"]:
-            event = {"event_type": "no_helmet",
-                     "location": "video_01",
-                     "confidence": conf,
-                     "detail": {"sec": sec, "duration": round(sec - seg["start"], 1)}}
+            event = vt.make_event(sec, conf, sec - seg["start"])
             r = requests.post("http://localhost:8000/events", json=event,
                               headers={"X-API-Key": "dev-device"}, timeout=5)
             print(sec, "秒 →", r.status_code, r.json()["alert_status"])

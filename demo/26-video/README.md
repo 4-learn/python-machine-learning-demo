@@ -22,6 +22,26 @@ YOLO 在 client 端偵測影片，只把「事件」送到 FastAPI 平台；平�
 pip install -r requirements.txt
 ```
 
+## 主程式
+
+| 端 | 檔案 | 做什麼 |
+| --- | --- | --- |
+| client（AI Camera） | `client.py` | 讀影片 → 偵測 → 併成一段 → 送進平台，一支從頭跑到尾 |
+| server（告警平台） | `platform_db.py` | 收事件 → 判斷要不要叫 → 存進資料庫 |
+
+先開平台，再跑 client：
+
+```bash
+# 終端機 1
+cd demo/26-video
+uvicorn platform_db:app --port 8000
+
+# 終端機 2（在 repo 根目錄）
+python demo/26-video/client.py
+```
+
+下面的步驟是把主程式拆開，一步一步學。
+
 ## 步驟（都在 repo 根目錄執行）
 
 | 步驟 | 指令 | 做什麼 |
