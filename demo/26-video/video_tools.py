@@ -17,7 +17,9 @@ os.environ.setdefault("YOLO_OFFLINE", "1")   # 不上網檢查更新
 
 import cv2
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parent
+while not (ROOT / "story").exists():      # 往上找到 repo 根目錄（corpses 裡也能用）
+    ROOT = ROOT.parent
 VIDEO = ROOT / "story" / "data" / "video" / "helmet.mp4"   # 原始影片：https://www.youtube.com/shorts/D5YCzjMCqyE
 MODEL = ROOT / "models" / "real-teacher-yolo11n.pt"
 DB = ROOT / "story" / "my" / "video" / "events.db"
