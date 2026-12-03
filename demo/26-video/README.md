@@ -49,7 +49,7 @@ python demo/26-video/client.py
 | 1 | `python demo/26-video/step1_detect.py` | 讀影片，每 3 格取 1 格，找沒戴安全帽的人 |
 | 2 | `python demo/26-video/step2_segments.py` | 連續的格子併成一段，比較「每格都送」和「一段送一次」 |
 | 3 | 終端機 1：`cd demo/26-video` 再 `uvicorn platform_db:app --port 8000`<br>終端機 2：`python demo/26-video/step3_send.py` | 事件送進平台，平台用 SQLAlchemy 存進 `story/my/video/events.db`（SQLite） |
-| 4 | `python demo/26-video/step4_fit.py` | 從資料庫讀事件、標 label、fit 判斷器、選門檻，存成 `judge.json` |
+| 4 | `python demo/26-video/step4_fit.py` | 從資料庫讀事件、標 label、fit 判斷器、選門檻，存成 `judge.joblib` |
 | 5 | 刪掉 `story/my/video/events.db`，重開平台，再跑一次步驟 3 | 平台改用判斷器分流 |
 
 共用的函式都在 `video_tools.py`，步驟程式只要 `import video_tools as vt`。
